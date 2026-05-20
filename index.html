@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Тренажёр ситуаций — Музеи Москвы</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1A2744;--navy2:#253356;--gold:#B8892A;--gold2:#F5E6CC;
+  --bg:#F5F4EF;--card:#fff;--text:#111827;--muted:#6B7280;--border:#E5E3DB;
+  --green:#059669;--green2:#D1FAE5;--red:#DC2626;--red2:#FEE2E2;
+  --amber:#D97706;--amber2:#FEF3C7;--r:18px;--rs:12px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;height:100%;overflow-y:auto}
+.screen.active{display:flex}
+
+/* ── HOME ── */
+#home{background:var(--navy)}
+.home-inner{flex:1;display:flex;flex-direction:column;padding:36px 24px 36px;max-width:480px;margin:0 auto;width:100%;gap:0}
+.home-logo{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:24px;text-align:center}
+.home-top{text-align:center;margin-bottom:28px}
+.home-icon{font-size:52px;margin-bottom:14px}
+h1.home-title{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.25;margin-bottom:8px}
+.home-sub{font-size:14px;color:rgba(255,255,255,.55);line-height:1.5}
+.home-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.pill{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:rgba(255,255,255,.75)}
+.pill.gold{background:rgba(184,137,42,.3);color:var(--gold2)}
+
+/* main menu */
+#mainMenu{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:24px}
+.mode-card{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:var(--r);padding:16px 18px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:14px;-webkit-tap-highlight-color:transparent}
+.mode-card:active{transform:scale(.98)}
+.mode-card:hover{background:rgba(255,255,255,.13)}
+.mode-card.primary{background:rgba(184,137,42,.85);border-color:transparent}
+.mode-card.primary:hover{background:rgba(184,137,42,1)}
+.mc-icon{font-size:26px;flex-shrink:0}
+.mc-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px}
+.mc-sub{font-size:12px;color:rgba(255,255,255,.6)}
+.mode-card.primary .mc-sub{color:rgba(255,255,255,.8)}
+
+/* cat picker */
+#catPicker{display:none;margin-top:auto;padding-top:24px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.cat-btn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.1);border-radius:var(--rs);padding:14px 10px;cursor:pointer;text-align:center;transition:all .18s;-webkit-tap-highlight-color:transparent}
+.cat-btn:active{transform:scale(.97)}
+.cat-btn:hover{background:rgba(255,255,255,.14)}
+.cat-icon{font-size:20px;margin-bottom:5px}
+.cat-name{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)}
+.cat-count{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.back-btn{width:100%;background:none;border:none;color:rgba(255,255,255,.4);font-size:14px;cursor:pointer;padding:10px 0;text-align:center}
+
+/* ── QUIZ ── */
+#quiz{background:var(--bg)}
+.quiz-wrap{flex:1;display:flex;flex-direction:column;max-width:560px;margin:0 auto;width:100%;padding-bottom:24px}
+.qbar{display:flex;align-items:center;gap:10px;padding:14px 18px 12px;background:var(--navy);position:sticky;top:0;z-index:10;flex-shrink:0}
+.qbar-x{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qbar-mid{flex:1;min-width:0}
+.qbar-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.qbar-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.qbar-count{font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+.pbar{height:5px;background:rgba(255,255,255,.14);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.streak{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--gold2);flex-shrink:0;min-width:44px;justify-content:flex-end}
+
+/* question card */
+.qcard{margin:14px 14px 0;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 14px rgba(26,39,68,.09);flex-shrink:0}
+.qcard-top{padding:18px 18px 14px}
+.qcat{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.qsit{font-size:14px;color:var(--muted);line-height:1.65;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.qq{font-size:17px;font-weight:800;color:var(--text);line-height:1.35;letter-spacing:-.01em}
+
+/* options */
+.opts{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--rs);border:2px solid var(--border);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent;text-align:left;width:100%}
+.opt:hover:not(.disabled){border-color:#b0aaa0;background:#faf9f6}
+.opt.disabled{cursor:default;pointer-events:none}
+.opt-l{width:26px;height:26px;border-radius:7px;background:var(--bg);border:1.5px solid var(--border);font-size:12px;font-weight:800;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.opt-t{font-size:14px;line-height:1.55;color:var(--text)}
+.opt.correct{border-color:var(--green);background:var(--green2)}
+.opt.correct .opt-l{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red2)}
+.opt.wrong .opt-l{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dimmed{opacity:.35}
+
+/* explanation */
+.expl{margin:4px 14px 0;background:var(--amber2);border:1.5px solid #FCD34D;border-radius:var(--rs);padding:13px 15px;display:none}
+.expl.show{display:block}
+.expl-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+.expl-t{font-size:14px;line-height:1.6;color:#78350F}
+
+/* next btn */
+.next-w{padding:14px 14px 0}
+.next-btn{width:100%;padding:15px;border-radius:var(--rs);border:none;background:var(--navy);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:none;-webkit-tap-highlight-color:transparent}
+.next-btn.show{display:block}
+.next-btn:active{transform:scale(.98)}
+
+/* ── RESULTS ── */
+#results{background:var(--bg)}
+.res-wrap{flex:1;display:flex;flex-direction:column;max-width:520px;margin:0 auto;width:100%;padding:28px 18px 40px}
+.res-head{text-align:center;margin-bottom:24px}
+.score-ring{width:110px;height:110px;margin:0 auto 16px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring circle{transition:stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)}
+.score-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-n{font-size:30px;font-weight:900;color:var(--navy)}
+.score-d{font-size:12px;color:var(--muted);font-weight:600}
+.res-msg{font-size:21px;font-weight:800;color:var(--text);margin-bottom:5px}
+.res-sub{font-size:14px;color:var(--muted)}
+
+/* tabs */
+.res-tabs{display:flex;background:var(--border);border-radius:var(--rs);padding:3px;gap:3px;margin-bottom:18px}
+.rtab{flex:1;padding:9px;border-radius:10px;border:none;background:transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .18s}
+.rtab.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tab-pane{display:none}
+.tab-pane.on{display:block}
+
+/* category breakdown */
+.rcat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.rcat{background:var(--card);border-radius:var(--rs);padding:13px;border:1.5px solid var(--border)}
+.rcat-icon{font-size:16px;margin-bottom:3px}
+.rcat-name{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.rcat-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.rcat-fill{height:100%;border-radius:2px}
+.rcat-score{font-size:12px;font-weight:700}
+
+/* mistakes / review */
+.section-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.rev-card{background:var(--card);border-radius:var(--rs);border:1.5px solid var(--border);padding:13px;margin-bottom:8px}
+.rev-sit{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+.rev-q{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+.rev-row{font-size:12px;display:flex;gap:6px;margin-bottom:4px;line-height:1.45}
+.rev-row.wrong{color:var(--red)}
+.rev-row.right{color:var(--green)}
+
+/* results btns */
+.res-btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.rbtn{padding:14px;border-radius:var(--rs);border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .18s;-webkit-tap-highlight-color:transparent}
+.rbtn:active{transform:scale(.98)}
+.rbtn.primary{background:var(--navy);color:#fff}
+.rbtn.sec{background:var(--card);border:2px solid var(--border);color:var(--text)}
+
+/* ── REF SCREEN ── */
+#ref{background:var(--bg)}
+.ref-wrap{flex:1;display:flex;flex-direction:column;max-width:560px;margin:0 auto;width:100%;padding-bottom:24px}
+.ref-bar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--navy);position:sticky;top:0;z-index:10;flex-shrink:0}
+.ref-bar h2{font-size:16px;font-weight:700;color:#fff;flex:1}
+.ref-search{background:rgba(255,255,255,.12);border:none;border-radius:10px;padding:8px 12px;color:#fff;font-size:14px;width:100%;outline:none;margin:0 18px 14px}
+.ref-search::placeholder{color:rgba(255,255,255,.4)}
+.ref-grid{padding:14px}
+.ref-card{background:var(--card);border-radius:var(--rs);border:1.5px solid var(--border);padding:15px;margin-bottom:10px;cursor:pointer;transition:all .18s}
+.ref-card:hover{box-shadow:0 2px 10px rgba(26,39,68,.1);transform:translateY(-1px)}
+.ref-card-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ref-card-icon{font-size:22px}
+.ref-cat{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ref-title{font-size:15px;font-weight:700;color:var(--text)}
+.ref-ans{font-size:13px;color:var(--green);font-weight:600;display:flex;align-items:flex-start;gap:6px;margin-top:6px;line-height:1.45}
+
+/* detail modal */
+.modal-over{display:none;position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:200;backdrop-filter:blur(3px)}
+.modal-over.on{display:block}
+.modal{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-radius:22px 22px 0 0;max-height:88vh;overflow-y:auto;z-index:201;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.modal.on{transform:translateY(0)}
+@media(min-width:580px){
+  .modal{left:50%;transform:translateX(-50%) translateY(100%);width:560px;bottom:16px;border-radius:22px;max-height:85vh}
+  .modal.on{transform:translateX(-50%) translateY(0)}
+}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:12px auto 0}
+.modal-close{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.modal-head{padding:18px 22px 14px;border-bottom:1px solid var(--border)}
+.modal-cat{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.modal-title{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.modal-body{padding:18px 22px 32px}
+.mb-section{margin-bottom:16px}
+.mb-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.mb-quote{background:#EFF6FF;border-left:3px solid #0369A1;border-radius:0 8px 8px 0;padding:12px 14px;font-size:14px;font-style:italic;line-height:1.6}
+.mb-steps{list-style:none;display:flex;flex-direction:column;gap:8px}
+.mb-steps li{display:flex;gap:10px;align-items:flex-start}
+.step-n{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-t{font-size:14px;line-height:1.55}
+.mb-esc{background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:var(--rs);padding:12px 14px;font-size:14px;line-height:1.55}
+.mb-no{list-style:none;display:flex;flex-direction:column;gap:7px}
+.mb-no li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5}
+.mb-no li::before{content:'✕';color:var(--red);font-weight:700;flex-shrink:0;font-size:13px;margin-top:2px}
+.mb-ref{background:var(--bg);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.div{height:1px;background:var(--border);margin:14px 0}
+
+/* utils */
+.hidden{display:none!important}
+@keyframes pop{0%{transform:scale(.93);opacity:.6}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .22s ease-out}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.shake{animation:shake .3s ease-out}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+<div class="home-inner">
+  <div class="home-logo">Музеи Москвы · pdupd.co</div>
+  <div class="home-top">
+    <div class="home-icon">🏛️</div>
+    <h1 class="home-title">Тренажёр сложных ситуаций</h1>
+    <p class="home-sub">Выбирай правильный ответ и учись действовать уверенно</p>
+    <div class="home-pills">
+      <div class="pill" id="pillTotal">35 сценариев</div>
+      <div class="pill gold" id="pillBest" style="display:none"></div>
+    </div>
+  </div>
+  <div id="mainMenu">
+    <div class="mode-card primary" onclick="startQuiz('all')">
+      <div class="mc-icon">🎯</div>
+      <div><div class="mc-title">Полная тренировка</div><div class="mc-sub">Все 35 сценариев вперемешку</div></div>
+    </div>
+    <div class="mode-card" id="retryCard" style="display:none" onclick="startQuiz('wrong')">
+      <div class="mc-icon">🔁</div>
+      <div><div class="mc-title">Работа над ошибками</div><div class="mc-sub" id="retryLabel"></div></div>
+    </div>
+    <div class="mode-card" onclick="showCats()">
+      <div class="mc-icon">📂</div>
+      <div><div class="mc-title">По категории</div><div class="mc-sub">Выбрать тип ситуаций</div></div>
+    </div>
+    <div class="mode-card" onclick="showRef()">
+      <div class="mc-icon">📖</div>
+      <div><div class="mc-title">Справочник</div><div class="mc-sub">Просмотр всех правильных ответов</div></div>
+    </div>
+  </div>
+  <div id="catPicker">
+    <div class="cat-grid" id="catGrid"></div>
+    <button class="back-btn" onclick="showMenu()">← Назад</button>
+  </div>
+</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+<div class="quiz-wrap">
+  <div class="qbar">
+    <button class="qbar-x" onclick="exitQuiz()">✕</button>
+    <div class="qbar-mid">
+      <div class="qbar-row">
+        <div class="qbar-label" id="qbarLabel"></div>
+        <div class="qbar-count" id="qbarCount"></div>
+      </div>
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    </div>
+    <div class="streak" id="streak"></div>
+  </div>
+  <div class="qcard">
+    <div class="qcard-top">
+      <div class="qcat" id="qCat"></div>
+      <div class="qsit" id="qSit"></div>
+      <div class="qq" id="qQ"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="expl" id="expl">
+    <div class="expl-h">Разбор ситуации</div>
+    <div class="expl-t" id="explT"></div>
+  </div>
+  <div class="next-w">
+    <button class="next-btn" id="nextBtn" onclick="nextQ()"></button>
+  </div>
+</div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+<div class="res-wrap">
+  <div class="res-head">
+    <div class="score-ring">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r="46" fill="none" stroke="#E5E3DB" stroke-width="9"/>
+        <circle id="scoreArc" cx="55" cy="55" r="46" fill="none" stroke="#059669" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/>
+      </svg>
+      <div class="score-over">
+        <div class="score-n" id="scoreN"></div>
+        <div class="score-d" id="scoreD"></div>
+      </div>
+    </div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="res-sub" id="resSub"></div>
+  </div>
+  <div class="res-tabs">
+    <button class="rtab on" onclick="switchTab('cats')">По категориям</button>
+    <button class="rtab" onclick="switchTab('mistakes')">Ошибки</button>
+    <button class="rtab" onclick="switchTab('all')">Все ответы</button>
+  </div>
+  <div id="tabCats" class="tab-pane on"></div>
+  <div id="tabMistakes" class="tab-pane"></div>
+  <div id="tabAll" class="tab-pane"></div>
+  <div class="res-btns">
+    <button class="rbtn primary" onclick="startQuiz('all')">Пройти заново</button>
+    <button class="rbtn sec" id="retryMistBtn" onclick="startQuiz('wrong')">🔁 Повторить ошибки</button>
+    <button class="rbtn sec" onclick="goHome()">← На главную</button>
+  </div>
+</div>
+</div>
+
+<!-- REF -->
+<div id="ref" class="screen">
+<div class="ref-wrap">
+  <div class="ref-bar">
+    <button class="qbar-x" onclick="goHome()">✕</button>
+    <h2>Справочник ситуаций</h2>
+  </div>
+  <input class="ref-search" id="refSearch" placeholder="Поиск по ситуации…" oninput="renderRef()">
+  <div class="ref-grid" id="refGrid"></div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-over" id="mOver" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <div class="modal-head">
+    <div class="modal-cat" id="mCat"></div>
+    <div class="modal-title" id="mTitle"></div>
+  </div>
+  <div class="modal-body" id="mBody"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════
+const CATS={
+  service:      {name:'Сервисный сбой',  icon:'⚡', col:'#7C3AED'},
+  misunderstand:{name:'Недопонимание',    icon:'💭', col:'#0369A1'},
+  violation:    {name:'Нарушение правил', icon:'🚫', col:'#C2410C'},
+  conflict:     {name:'Конфликт',         icon:'⚠️', col:'#B91C1C'},
+  complaint:    {name:'Претензия',        icon:'📣', col:'#065F46'},
+  emergency:    {name:'Форс-мажор',       icon:'🆘', col:'#1F2937'},
+};
+
+// ═══════════════════════════════════
+// QUESTIONS  (35 scenarios)
+// ═══════════════════════════════════
+const Q=[
+// ── СЕРВИСНЫЕ СБОИ ──
+{id:1,cat:'service',
+  sit:'Посетители подходят к кассе, но платёжный терминал не работает. Очередь растёт, люди нервничают.',
+  q:'Что вы сделаете в первую очередь?',
+  opts:[
+    {t:'Сообщу администратору, поставлю знак о неисправности и предложу альтернативные способы оплаты (наличные, QR-код)',c:true},
+    {t:'Попрошу посетителей немного подождать — касса должна скоро заработать',c:false},
+    {t:'Объясню, что это проблема IT-отдела, и перенаправлю к техническому специалисту',c:false},
+    {t:'Закрою кассу и попрошу всех прийти после устранения неполадки',c:false},
+  ],
+  e:'При сбое главное — не исчезать и не перекладывать ответственность. Сначала: знак у кассы, чтобы никто не стоял зря. Параллельно — звонок администратору и альтернативы оплаты. Для посетителя вы и есть весь музей.',
+  ref:'с. 443–444',
+  first:'«Добрый день! Приносим извинения — у нас временные неполадки с терминалом. Уже решаем, ориентировочно [N] минут. Позвольте предложить альтернативу…»',
+  steps:['Немедленно сообщить старшему администратору и техническому специалисту','Поставить информационный знак у кассы','Предложить оплату наличными или QR-кодом','Перенаправить к другой работающей кассе','При ожидании более 15 мин — организовать зону ожидания'],
+  esc:'Немедленно при обнаружении. При агрессии в очереди — сразу старший.',
+  no:['Обещать «сейчас заработает», не зная сроков','Уходить, оставляя очередь без информации','Перекладывать вину на IT-отдел'],
+},
+{id:2,cat:'service',
+  sit:'Посетительница приехала на оплаченную экскурсию. Экскурсовод заболел, замены нет. Предупреждения не было.',
+  q:'Что вы скажете в первую очередь?',
+  opts:[
+    {t:'«Очень сожалеем — это наша ошибка. Давайте прямо сейчас найдём для вас лучший вариант»',c:true},
+    {t:'«К сожалению, экскурсовод заболел. Такое бывает — не от нас зависит»',c:false},
+    {t:'«Мы вернём деньги — оставьте реквизиты»',c:false},
+    {t:'«Запишитесь на следующую дату через сайт»',c:false},
+  ],
+  e:'Ключевое — взять ответственность сразу, без оправданий. «Заболел» — не объяснение для посетителя. Возврат без альтернативы не решает проблему сегодняшнего визита.',
+  ref:'с. 445–446',
+  first:'«Очень сожалеем — мероприятие сегодня не состоится по причине [объяснение]. Это наша ошибка, и мы хотим её исправить. Давайте найдём вариант прямо сейчас»',
+  steps:['Принести искренние извинения, не оправдываясь','Предложить перенос на другую дату или полный возврат','Предложить альтернативу прямо сейчас: аудиогид, самостоятельный осмотр','Оформить договорённости письменно','В качестве жеста — купон в кафе или сувенир'],
+  esc:'При группе 10+ человек или агрессии — немедленно старший администратор.',
+  no:['Объяснять «так получилось» без принятия ответственности','Предлагать только возврат без альтернативы','Давать контакты сторонних служб вместо решения'],
+},
+{id:3,cat:'service',
+  sit:'Посетитель на инвалидной коляске подъехал к лифту — тот не работает. Другого доступного пути нет. Посетитель хочет попасть в экспозицию на 2-м этаже.',
+  q:'Что НЕДОПУСТИМО в этой ситуации?',
+  opts:[
+    {t:'Сказать: «Лифт не работает — экспозиция для вас сегодня недоступна» и отойти',c:true},
+    {t:'Немедленно сообщить администратору и техслужбе о неисправности лифта',c:false},
+    {t:'Предложить альтернативный маршрут или сопровождение по доступным залам',c:false},
+    {t:'Предложить медиаконтент выставки на планшете прямо здесь, пока лифт не починят',c:false},
+  ],
+  e:'Отказ без альтернативы для маломобильного посетителя — недопустимо. Обязательно: немедленно сообщить о поломке, найти любую альтернативу (другой маршрут, доступные залы, медиаконтент, ожидание с объяснением сроков).',
+  ref:'с. 443–444',
+  first:'«Приносим свои извинения — лифт сейчас не работает. Уже вызвали техников. Пока они едут, давайте вместе найдём, что можно посмотреть на этом этаже или предложим другой вариант»',
+  steps:['Немедленно сообщить администратору и техслужбе','Принести извинения посетителю','Предложить доступные залы на текущем этаже','Предложить медиаконтент / аудиогид','Оценить сроки ремонта и сообщить их посетителю','При длительном ремонте — предложить перенос визита или компенсацию'],
+  esc:'Немедленно — технический специалист и администратор.',
+  no:['Говорить «не наша проблема»','Предлагать подняться по лестнице (маломобильному!)','Оставлять без альтернативы'],
+},
+{id:4,cat:'service',
+  sit:'Посетитель пришёл с распечатанным электронным билетом. Валидатор его не читает. Очередь нарастает. Посетитель нервничает.',
+  q:'Каков правильный порядок действий?',
+  opts:[
+    {t:'Проверить билет визуально, вручную сверить с базой, пропустить и зафиксировать сбой для технической службы',c:true},
+    {t:'Попросить посетителя купить новый билет — старый недействителен',c:false},
+    {t:'Отправить посетителя в конец очереди разбираться по телефону с поддержкой',c:false},
+    {t:'Не пускать до устранения технической проблемы — правила есть правила',c:false},
+  ],
+  e:'Сбой валидатора — проблема музея, не посетителя. При техническом сбое используется ручная проверка: сверить с базой заказов, пропустить по документу. Задерживать или требовать новый билет — нарушение стандарта.',
+  ref:'с. 443–444',
+  first:'«Извините за неудобство — у нас технический сбой с валидатором. Сверю ваш билет вручную — одну секунду»',
+  steps:['Извиниться за неудобство','Проверить билет визуально (QR, номер, дата)','Сверить с базой заказов вручную','Пропустить при подтверждении','Зафиксировать сбой для технической службы'],
+  esc:'Если база недоступна — администратор принимает решение о пропуске.',
+  no:['Требовать новый билет','Отправлять разбираться самостоятельно','Задерживать без объяснений'],
+},
+{id:5,cat:'service',
+  sit:'Сувенирный киоск закрылся на 30 минут раньше указанного времени. Посетитель специально вернулся купить сувенир — видел его утром. Очень расстроен.',
+  q:'Как правильно реагировать?',
+  opts:[
+    {t:'Извиниться от имени музея, постараться связаться с сотрудником киоска или предложить альтернативу (онлайн-магазин, другой день)',c:true},
+    {t:'Объяснить, что у сотрудников киоска свой график — вы за него не отвечаете',c:false},
+    {t:'Сказать, что посетитель должен был купить раньше',c:false},
+    {t:'Посочувствовать и отпустить — ничего не сделаешь',c:false},
+  ],
+  e:'Для посетителя любой сотрудник — лицо всего музея. «Это не мой отдел» — не принимается. Обязательно: извинения, попытка помочь (позвонить в киоск, уточнить часы), альтернатива (онлайн-магазин, другой день с гарантией наличия).',
+  ref:'с. 445–446',
+  first:'«Приносим искренние извинения — это не должно было произойти. Давайте я попробую разобраться и найти для вас решение»',
+  steps:['Извиниться от имени музея','Попробовать связаться с сотрудником киоска','Если невозможно — предложить онлайн-магазин или визит в другой день','Зафиксировать инцидент для менеджера'],
+  esc:'Если посетитель требует компенсацию — администратор.',
+  no:['Отсылать к другому отделу','Говорить «ничего не могу сделать»','Намекать, что посетитель сам виноват'],
+},
+{id:6,cat:'service',
+  sit:'В залах очень жарко — кондиционер не работает. Посетители потеют, дети капризничают, несколько человек уже пожаловались.',
+  q:'Что нужно сделать немедленно?',
+  opts:[
+    {t:'Сообщить администратору, информировать посетителей о ситуации, предложить пледы / воду, организовать прохладную зону',c:true},
+    {t:'Посочувствовать и предложить подождать — ремонт уже идёт',c:false},
+    {t:'Рекомендовать выйти подышать и вернуться через час',c:false},
+    {t:'Ничего не делать — это не входит в обязанности смотрителя',c:false},
+  ],
+  e:'Дискомфортные условия — ответственность музея. Нужно: сообщить администратору, честно информировать посетителей о ситуации и сроках, предложить воду, вентиляторы, обозначить прохладные зоны. Молчать и ждать — нельзя.',
+  ref:'с. 443–444',
+  first:'«Приносим извинения — кондиционирование временно не работает. Уже занимаемся. Вот где прохладнее всего сейчас, и вода доступна у стойки»',
+  steps:['Сообщить администратору немедленно','Честно информировать посетителей о проблеме','Предложить воду, включить переносные вентиляторы','Указать прохладные зоны музея','Оценить возможность частичного возврата или компенсации при длительном перебое'],
+  esc:'Если посетители требуют компенсацию или выражают сильное недовольство — администратор.',
+  no:['Скрывать информацию от посетителей','Ничего не предпринимать','Говорить «мы ничего не можем сделать»'],
+},
+// ── НЕДОПОНИМАНИЕ ──
+{id:7,cat:'misunderstand',
+  sit:'У кассы мужчина требует льготный билет как пенсионер. Пенсионного удостоверения нет. Говорит: «В других музеях пропускают без документов».',
+  q:'Какое действие НЕДОПУСТИМО?',
+  opts:[
+    {t:'Сказать: «Вы сами виноваты — нужно было прочитать правила на сайте»',c:true},
+    {t:'Спокойно объяснить правило и проверить, есть ли документ в цифровом виде (Госуслуги)',c:false},
+    {t:'Предложить оплатить полную стоимость сейчас и вернуть разницу при следующем визите с документом',c:false},
+    {t:'Уточнить, можно ли подтвердить льготу другим доступным документом',c:false},
+  ],
+  e:'Обвинительный тон — прямой путь к конфликту. Посетитель воспринимает отказ как дискриминацию. Объясните правило без упрёков, проверьте цифровой документ, предложите альтернативу. Исключения делать нельзя, но помочь найти выход — да.',
+  ref:'с. 448–449',
+  first:'«Я вас понимаю и хочу помочь. Льготный билет требует документального подтверждения — это правило одинаково для всех. Давайте вместе найдём выход…»',
+  steps:['Выслушать без обвинительного тона','Объяснить правило спокойно','Проверить цифровые документы (Госуслуги, Московский реестр)','Предложить оплату полной стоимости + возврат разницы позже','Если возмущён — передать администратору'],
+  esc:'Если требует директора — сразу старший администратор.',
+  no:['Говорить «Вы сами виноваты»','Делать исключение под давлением','Намекать на недоверие'],
+},
+{id:8,cat:'misunderstand',
+  sit:'В музей приехала группа детей с ОВЗ — 12 человек. Записи нет, специальный маршрут не подготовлен. Педагог ожидает адаптированной экскурсии.',
+  q:'Как правильно встретить группу?',
+  opts:[
+    {t:'Тепло поприветствовать, не показывать растерянности, уточнить потребности и проверить доступные ресурсы',c:true},
+    {t:'Объяснить, что без предварительной записи специальный визит невозможен',c:false},
+    {t:'Предложить стандартный билет и самостоятельный осмотр',c:false},
+    {t:'Попросить прийти в другой день — после подготовки',c:false},
+  ],
+  e:'Группа уже приехала — отказывать поздно и неправильно. Растерянность и отсылки на «нужно было записаться» звучат как отказ. Подключите ответственного за инклюзию, проверьте доступные ресурсы, сделайте всё возможное здесь и сейчас.',
+  ref:'с. 452–453',
+  first:'«Добро пожаловать! Рады вас видеть. Дайте нам несколько минут — хотим организовать всё максимально комфортно для вашей группы»',
+  steps:['Встретить тепло и спокойно','Уточнить состав и конкретные потребности','Проверить доступность аудиогида, тактильных экспонатов, маршрута','Подключить ответственного за инклюзию','Предложить заранее бронировать следующий визит'],
+  esc:'При группе более 8 человек с ОВЗ — сразу ответственный за инклюзию.',
+  no:['Говорить «Вы должны были предупредить»','Показывать растерянность при группе','Предлагать только стандартный тур'],
+},
+{id:9,cat:'misunderstand',
+  sit:'Посетитель фотографирует экспонат со вспышкой — явно не специально, просто не знает о запрете.',
+  q:'Что вы скажете?',
+  opts:[
+    {t:'«Простите, что прерываю — в этом зале съёмка со вспышкой запрещена, она вредит красителям. Вот где можно снимать свободно»',c:true},
+    {t:'«Гражданин, здесь нельзя со вспышкой! Разве вы не читали правила?»',c:false},
+    {t:'«Пожалуйста, немедленно удалите эти фотографии»',c:false},
+    {t:'«Уберите фотоаппарат — в этом зале съёмка полностью запрещена»',c:false},
+  ],
+  e:'Человек не нарушал намеренно. Агрессия или требование удалить снимки создадут конфликт на пустом месте. Правильный формат: мягкое обращение + причина запрета + альтернатива (где можно). Это уважительно и работает.',
+  ref:'с. 454–455',
+  first:'«Простите, что прерываю — хочу предупредить об одном нюансе. Здесь съёмка со вспышкой запрещена, потому что [причина]. Спасибо за понимание!»',
+  steps:['Подойти вежливо, с нейтральным выражением','Назвать правило и объяснить причину','Не требовать, а попросить','Предложить альтернативу (где можно снимать)'],
+  esc:'При повторном нарушении — второе замечание чётче. При третьем — администратор.',
+  no:['Кричать через зал','Говорить снисходительно','Требовать удалить фото'],
+},
+{id:10,cat:'misunderstand',
+  sit:'Школьная группа из 25 детей приехала на 40 минут раньше назначенного времени. Экскурсовод не готов, зал ещё не открыт. Сопровождающий нервничает.',
+  q:'Как поступить?',
+  opts:[
+    {t:'Организовать безопасное ожидание группы с занятием для детей, сообщить экскурсоводу, уточнить возможность раннего начала',c:true},
+    {t:'Отправить группу гулять на улицу и прийти к нужному времени',c:false},
+    {t:'Пустить группу в зал сразу — всё равно скоро открытие',c:false},
+    {t:'Потребовать, чтобы сопровождающий звонил куратору и сам решал вопрос',c:false},
+  ],
+  e:'Группа 25 детей без контроля — риск хаоса. Нужно: немедленно организовать место ожидания с занятием (раздать лист-квест, включить короткое видео), сообщить экскурсоводу, уточнить возможность более раннего старта. Выгонять детей на улицу — нельзя.',
+  ref:'с. 450–451',
+  first:'«Добро пожаловать, рады видеть вас! Вы немного раньше — это не проблема. Давайте я организую для вас зону ожидания, пока мы готовимся»',
+  steps:['Организовать безопасное место ожидания','Предложить детям занятие (лист-квест, видео)','Сообщить экскурсоводу об ранней группе','Уточнить возможность скорректировать расписание','Вести коммуникацию с сопровождающим спокойно и по-деловому'],
+  esc:'Если дети без контроля создают хаос в зоне входа — немедленно старший администратор.',
+  no:['Выгонять группу на улицу','Игнорировать группу до нужного времени','Перекладывать решение на сопровождающего'],
+},
+{id:11,cat:'misunderstand',
+  sit:'Посетитель пришёл на выставку, которая закончилась 2 недели назад. Говорит, что видел афишу в метро — там не было даты окончания.',
+  q:'Что вы скажете?',
+  opts:[
+    {t:'«Очень жаль, что так вышло. Выставка уже завершилась. Давайте я расскажу, что сейчас открыто — возможно, вас что-то заинтересует»',c:true},
+    {t:'«На афише были даты — нужно было смотреть внимательнее»',c:false},
+    {t:'«Это вопрос к рекламному агентству, не к нам»',c:false},
+    {t:'«Мы ничего не можем сделать — выставка закрыта»',c:false},
+  ],
+  e:'Посетитель пришёл из-за рекламы — это ответственность музея, даже если формально реклама была правильной. Обвинять и перекладывать ответственность нельзя. Нужно: посочувствовать, предложить актуальные выставки, сделать визит не напрасным.',
+  ref:'с. 445–446',
+  first:'«Понимаю ваше разочарование — это обидно. Выставка завершилась [дата]. Но у нас сейчас открыто [что-то интересное] — давайте я расскажу подробнее»',
+  steps:['Посочувствовать без оправданий','Предложить актуальные экспозиции','Если приехал издалека — рассмотреть компенсацию или льготный билет','Зафиксировать ситуацию для отдела маркетинга'],
+  esc:'При требовании компенсации — администратор.',
+  no:['Обвинять посетителя в невнимательности','Отсылать к рекламному агентству','Просто сказать «ничего не могу»'],
+},
+{id:12,cat:'misunderstand',
+  sit:'В бесплатный день посетитель требует бесплатную экскурсию, считая, что раз вход бесплатный — всё бесплатно.',
+  q:'Как правильно объяснить ситуацию?',
+  opts:[
+    {t:'Спокойно объяснить разницу между бесплатным входом и платными сервисами, предложить аудиогид или самостоятельный маршрут с путеводителем',c:true},
+    {t:'Пойти навстречу — бесплатный день же, пусть идёт',c:false},
+    {t:'Сказать: «Читайте правила — там всё написано»',c:false},
+    {t:'Попросить подождать директора — только он может решить',c:false},
+  ],
+  e:'Уступка без оснований создаёт прецедент для следующих требований. Нужно: твёрдо, но доброжелательно объяснить, что входной билет и экскурсия — разные услуги. Обязательно предложить альтернативу — аудиогид, путеводитель, самостоятельный маршрут.',
+  ref:'с. 456–457',
+  first:'«Понимаю ожидание! В бесплатный день вход в экспозицию действительно без оплаты. Экскурсия — это отдельная услуга. Но у нас есть отличный аудиогид и путеводитель — с ними можно исследовать всё самостоятельно»',
+  steps:['Объяснить разницу между входом и экскурсией','Не делать исключений','Предложить альтернативу (аудиогид, путеводитель, карта маршрута)','При настойчивости — зафиксировать пожелание и передать администратору'],
+  esc:'При агрессии или требовании вышестоящего — администратор.',
+  no:['Делать исключение','Говорить обвинительным тоном','Оставлять без альтернативы'],
+},
+{id:13,cat:'misunderstand',
+  sit:'Посетительница кормит грудью ребёнка прямо в экспозиционном зале, не зная, что есть специальная комната.',
+  q:'Как правильно обратиться?',
+  opts:[
+    {t:'Подойти тихо, вежливо сообщить о наличии специального места и предложить проводить',c:true},
+    {t:'Сделать громкое замечание при других посетителях',c:false},
+    {t:'Попросить прекратить — это нарушение правил',c:false},
+    {t:'Ничего не говорить — это личное дело',c:false},
+  ],
+  e:'Посетительница ничего не нарушает намеренно — она просто не знает об альтернативе. Публичное замечание создаст стыд и конфликт. Правильно: тихо, без осуждения, рассказать о специальной комнате и предложить помочь туда пройти.',
+  ref:'с. 454–455',
+  first:'«Извините, что беспокою. Хотела подсказать — у нас есть специально оборудованная комната для кормления на первом этаже. Там гораздо удобнее. Хотите, провожу?»',
+  steps:['Подойти тихо, не привлекая внимания окружающих','Мягко сообщить о наличии комнаты','Предложить проводить','Не осуждать и не читать лекций'],
+  esc:'Только если посетительница грубо отказывается — передать администратору.',
+  no:['Делать замечание при всех','Говорить «это нарушение»','Игнорировать ситуацию'],
+},
+{id:14,cat:'misunderstand',
+  sit:'Посетитель утверждает: «У меня тяжёлое положение в жизни, дайте бесплатный билет». Ни одной из установленных льготных категорий он не подходит.',
+  q:'Как правильно реагировать?',
+  opts:[
+    {t:'Выразить сочувствие, спокойно объяснить правила льгот и предложить допустимые альтернативы (скидочный день, дешёвый формат)',c:true},
+    {t:'Дать бесплатный билет — проявить человечность',c:false},
+    {t:'Отказать без объяснений — правила есть правила',c:false},
+    {t:'Попросить принести документы, подтверждающие тяжёлое положение',c:false},
+  ],
+  e:'Уступка создаёт прецедент и подрывает систему льгот. Требовать «доказательства тяжёлого положения» унизительно. Правильно: выразить сочувствие, твёрдо объяснить правила, предложить реальные альтернативы — бесплатные дни, льготные программы.',
+  ref:'с. 456–457',
+  first:'«Понимаю вас, и мне жаль. К сожалению, льготная система работает по установленным правилам. Но давайте найдём вариант — есть бесплатные дни, специальные программы…»',
+  steps:['Выразить искреннее сочувствие','Объяснить правила льгот без обвинений','Предложить бесплатные дни посещения','Предложить социальные программы музея, если есть','Не делать исключения'],
+  esc:'При агрессии — администратор.',
+  no:['Давать бесплатный билет в обход правил','Говорить безразлично «ничем не могу помочь»','Требовать доказательства бедности'],
+},
+// ── НАРУШЕНИЯ ──
+{id:15,cat:'violation',
+  sit:'Посетитель ест чипсы в экспозиционном зале. Вы уже делали замечание 5 минут назад — кивнул, но продолжает.',
+  q:'Что вы делаете?',
+  opts:[
+    {t:'Подхожу снова, чётко называю последствие («если не прекратите — позову администратора») и выполняю обещание при отказе',c:true},
+    {t:'Делаю третье, четвёртое замечание — может, наконец услышит',c:false},
+    {t:'Отхожу — ладно, пусть ест, главное что экспонаты целы',c:false},
+    {t:'Немедленно вызываю охрану и прошу удалить посетителя',c:false},
+  ],
+  e:'После первого замечания без результата — второй раз: твёрдо, с чётким последствием. Дальше — администратор. Много замечаний без последствий лишают вас авторитета. Охрану без администратора — только при реальной угрозе.',
+  ref:'с. 459–460',
+  first:'«[Имя/Молодой человек], я уже обращался к вам ранее. Правило обязательно для всех. Если не прекратите, мне придётся пригласить администратора»',
+  steps:['Подойти спокойно, тон твёрдый но не враждебный','Повторить правило и назвать конкретное последствие','Дать 10–15 секунд','Выполнить обещание — позвать администратора','Зафиксировать инцидент'],
+  esc:'После второго замечания без реакции — немедленно администратор.',
+  no:['Повторять замечания без последствий','Повышать голос','Делать исключение «ладно, на этот раз»'],
+},
+{id:16,cat:'violation',
+  sit:'Мальчик лет 10 нажал на кнопку старинного механизма — экспонат упал и, кажется, повреждён. Родители рядом.',
+  q:'Что вы делаете немедленно?',
+  opts:[
+    {t:'Прошу не трогать предмет, вызываю хранителя фондов и администратора, спокойно прошу семью остаться для составления акта',c:true},
+    {t:'Поднимаю предмет и оцениваю повреждения',c:false},
+    {t:'Требую от родителей компенсацию прямо на месте',c:false},
+    {t:'Фиксирую инцидент и отпускаю семью — незачем создавать сцену',c:false},
+  ],
+  e:'Повреждённый предмет — руками не трогать. Это задача хранителя. Требовать деньги без акта — нарушение процедуры. Отпускать семью нельзя — без них акт не составить. Спокойно: «Нам нужно зафиксировать — это стандартная процедура».',
+  ref:'с. 461–462',
+  first:'[При повреждении]: «Пожалуйста, не трогайте предмет. Нам нужно зафиксировать ситуацию — это займёт несколько минут. Это стандартная процедура»',
+  steps:['Попросить всех не трогать предмет','Вызвать хранителя фондов и администратора','Попросить семью остаться','Не трогать повреждённый предмет до хранителя','Составить акт: дата, описание, данные семьи'],
+  esc:'Немедленно — хранитель фондов и администратор. При отказе задержаться — охрана.',
+  no:['Самостоятельно поднимать повреждённый предмет','Требовать компенсацию на месте без акта','Отпускать без акта при видимом повреждении'],
+},
+{id:17,cat:'violation',
+  sit:'Посетитель отказывается сдавать большой рюкзак в гардероб. Говорит: «Там ценные вещи, я не доверяю гардеробу».',
+  q:'Как правильно поступить?',
+  opts:[
+    {t:'Объяснить причину правила (безопасность экспонатов), предложить камеру хранения с ключом, при отказе — предупредить о последствиях',c:true},
+    {t:'Сделать исключение — у него ценные вещи, это уважительная причина',c:false},
+    {t:'Попросить просто держать рюкзак спереди — это безопаснее',c:false},
+    {t:'Не пускать без объяснений — правило есть правило',c:false},
+  ],
+  e:'Исключения создают прецедент — следующие тоже откажутся. Держать рюкзак «спереди» — не решение для залов с экспонатами. Правильно: объяснить причину, предложить ячейку хранения с ключом как альтернативу, дать время принять решение.',
+  ref:'с. 459–460',
+  first:'«Понимаю беспокойство о вещах. Правило о крупных рюкзаках связано с безопасностью экспонатов — случайно можно задеть. У нас есть камера хранения с ключом — вещи будут в полной безопасности»',
+  steps:['Объяснить причину правила без агрессии','Предложить камеру хранения с ключом','Дать время подумать','При отказе — второе предупреждение с последствием','При упорном отказе — администратор'],
+  esc:'При упорном отказе после двух замечаний — администратор.',
+  no:['Делать исключения','Предлагать держать рюкзак «спереди»','Отказывать во входе без объяснений'],
+},
+{id:18,cat:'violation',
+  sit:'Дети из группы бегают по залу и кричат. Вы обратились к сопровождающему дважды — тот отмахнулся: «Они же дети».',
+  q:'Что делать дальше?',
+  opts:[
+    {t:'Обратиться к детям напрямую с коротким понятным заданием (лист-квест) и передать ситуацию администратору',c:true},
+    {t:'Делать замечания детям каждые 2 минуты — устанут и успокоятся',c:false},
+    {t:'Принять как данность — это дети, всегда так бывает',c:false},
+    {t:'Немедленно выставить группу из музея',c:false},
+  ],
+  e:'Бесконечные замечания без результата изматывают и не работают. Тактика: переключить внимание детей (задание, квест-лист), одновременно сообщить администратору. Выставлять группу без предупреждения и без администратора — нельзя.',
+  ref:'с. 459–460',
+  first:'[Детям]: «Ребята, у меня для вас задание! Кто найдёт [что-то на экспозиции] — получит [маленький приз/наклейку]»',
+  steps:['Обратиться к детям напрямую с коротким заданием','Сообщить администратору о ситуации с сопровождающим','Предложить сопровождающему помощь в организации группы','При сохранении хаоса — администратор принимает решение'],
+  esc:'При продолжении — немедленно администратор.',
+  no:['Делать бесконечные замечания без результата','Игнорировать ситуацию','Выгонять группу самостоятельно'],
+},
+{id:19,cat:'violation',
+  sit:'Посетитель собрал вокруг себя 5–6 человек и проводит самодельную экскурсию громким голосом, мешая другим. Официальной аккредитации у него нет.',
+  q:'Как поступить?',
+  opts:[
+    {t:'Вежливо объяснить, что самодеятельные экскурсии в залах не разрешены, и предложить официальные форматы',c:true},
+    {t:'Не мешать — он же помогает людям бесплатно',c:false},
+    {t:'Потребовать немедленно прекратить и покинуть зал',c:false},
+    {t:'Позвонить директору — это серьёзное нарушение',c:false},
+  ],
+  e:'Несогласованная экскурсия создаёт риски (неверная информация, шум, нагрузка на экспонаты) и нарушает права лицензированных экскурсоводов. Но агрессивный запрет создаст конфликт на глазах у группы. Правильно: объяснить спокойно, предложить официальные форматы.',
+  ref:'с. 459–460',
+  first:'«Добрый день! Прошу прощения — в нашем музее самодеятельные экскурсии не предусмотрены. Могу предложить официальные варианты, которые будут и удобнее, и интереснее»',
+  steps:['Подойти спокойно, попросить отойти в сторону для разговора','Объяснить правило без агрессии','Предложить официальные форматы (аудиогид, экскурсовод музея)','При отказе — предупредить об обращении к администратору'],
+  esc:'При отказе прекращать — администратор.',
+  no:['Игнорировать ситуацию','Кричать на весь зал','Требовать немедленного ухода без объяснений'],
+},
+// ── КОНФЛИКТЫ ──
+{id:20,cat:'conflict',
+  sit:'Посетительница громко заявляет, что смотритель в зале нагрубил ей и «смотрел свысока». Другие посетители оборачиваются.',
+  q:'Что вы сделаете первым делом?',
+  opts:[
+    {t:'Предложу отойти в тихое место и спокойно выслушаю — без защиты коллеги и без обвинений',c:true},
+    {t:'Объясню, что коллеги так не общаются — наверное, недопонимание',c:false},
+    {t:'Попрошу посетительницу успокоиться, а потом поговорим',c:false},
+    {t:'Скажу, что разберусь с коллегой — она будет наказана',c:false},
+  ],
+  e:'Публичный разбор — худший сценарий. Уведите разговор в сторону. Нельзя ни защищать коллегу, ни обещать «наказание» — оба варианта создают новые проблемы. Задача: услышать, признать эмоцию, предложить решение или позвать администратора.',
+  ref:'с. 464–465',
+  first:'«Вижу, что ситуация вас расстроила — и хочу разобраться. Давайте отойдём на минуту, чтобы я мог вас выслушать»',
+  steps:['Предложить перейти в тихое место','Дать выговориться без перебивания','Не защищать и не обвинять коллегу','Признать эмоцию: «Понимаю, что это неприятно»','Предложить решение или позвать администратора','Зафиксировать обращение'],
+  esc:'Если хочет говорить только со старшим — немедленно администратор.',
+  no:['Спорить публично','Защищать коллегу прилюдно','Говорить «Вы неправильно поняли»'],
+},
+{id:21,cat:'conflict',
+  sit:'В зале громко ругаются двое: пожилой мужчина и молодая пара. Судя по всему, спор из-за того, что пара заняла место у экспоната. Другие посетители смотрят.',
+  q:'Какое действие НЕДОПУСТИМО?',
+  opts:[
+    {t:'Встать на сторону пожилого мужчины — он первый пришёл',c:true},
+    {t:'Нейтрально подойти и обратиться к обоим сторонам',c:false},
+    {t:'Предложить каждому отойти в разные стороны',c:false},
+    {t:'Вызвать охрану при признаках физического столкновения',c:false},
+  ],
+  e:'Принимать чью-либо сторону — нельзя, даже если кажется очевидным, кто прав. Без выяснения всех обстоятельств вы рискуете усилить конфликт. Ваша роль — нейтральный медиатор: разделить стороны, выслушать каждого отдельно.',
+  ref:'с. 466–467',
+  first:'«Добрый день, прошу прощения — позвольте вмешаться. Музей — общее пространство, и мне важно помочь разрешить ситуацию. Давайте по очереди»',
+  steps:['Подойти быстро, но спокойно','Встать между участниками, нейтрально обратиться к обоим','Не принимать чью-либо сторону','Разделить участников — предложить отойти в разные стороны','Выслушать каждого отдельно','Извиниться перед остальными посетителями'],
+  esc:'При признаках физического столкновения — немедленно охрана.',
+  no:['Принимать чью-либо сторону','Игнорировать и ждать','Повышать голос на обоих'],
+},
+{id:22,cat:'conflict',
+  sit:'Посетитель угрожает: «Если не дадите мне скидку, я напишу ужасный отзыв и вы пожалеете». Требование необоснованное — никаких оснований для скидки нет.',
+  q:'Как правильно реагировать?',
+  opts:[
+    {t:'Спокойно объяснить правила, не поддаться давлению, предложить официальный канал для обращения',c:true},
+    {t:'Дать небольшую скидку — пусть уйдёт довольный',c:false},
+    {t:'Пригрозить в ответ: «Мы тоже можем ответить на ваш отзыв»',c:false},
+    {t:'Позвать охрану — это угроза',c:false},
+  ],
+  e:'Уступка под давлением закрепляет такое поведение и создаёт прецедент. Угрозы отзывом не меняют правил. Правильно: нейтральным тоном повторить позицию, предложить официальный канал жалобы, оставаться вежливым и спокойным.',
+  ref:'с. 456–457',
+  first:'«Понимаю вашу позицию. К сожалению, скидки в данной ситуации не предусмотрены правилами музея. Если хотите оставить обращение — вот форма / контакт администратора»',
+  steps:['Сохранять нейтральный тон без раздражения','Повторить правило без оправданий','Не поддаваться давлению и угрозам','Предложить официальный канал обращения','При нарастании — перейти к администратору'],
+  esc:'При переходе к оскорблениям или физическим угрозам — охрана.',
+  no:['Уступать под давлением','Угрожать в ответ','Позорить себя спором на повышенных тонах'],
+},
+{id:23,cat:'conflict',
+  sit:'Посетитель кричит: «Вы меня дискриминируете! Другим разрешаете, а мне нет!» — из-за того, что ему не дали войти с крупной едой в зал.',
+  q:'Что вы ответите?',
+  opts:[
+    {t:'«Правило одинаково для всех без исключения — я только что тоже обратился к другому посетителю. Давайте разберёмся спокойно»',c:true},
+    {t:'«Мы никого не дискриминируем — это вы так думаете»',c:false},
+    {t:'«Хорошо, на этот раз можно — только не долго»',c:false},
+    {t:'Попросить посетителя уйти — он ведёт себя неадекватно',c:false},
+  ],
+  e:'Обвинение в дискриминации — серьёзное. Нельзя отмахиваться («так думаете») или сдаваться. Правильно: спокойно подтвердить, что правило применяется одинаково ко всем, предложить перейти в тихое место, при необходимости — администратор.',
+  ref:'с. 464–465',
+  first:'«Понимаю, что вы расстроены. Правило о еде в залах действует одинаково для всех без исключения. Я готов объяснить подробнее — давайте отойдём»',
+  steps:['Сохранять спокойствие и нейтральный тон','Подтвердить, что правило применяется ко всем','Предложить перейти для разговора в сторону','Если не успокаивается — позвать администратора','Зафиксировать инцидент'],
+  esc:'Если не успокаивается — сразу администратор.',
+  no:['Отмахиваться от обвинения','Делать исключение','Говорить «Вы ведёте себя неадекватно»'],
+},
+{id:24,cat:'conflict',
+  sit:'Посетитель ведёт себя неадекватно: нарушает границы других, говорит странные вещи, пугает детей. Запаха алкоголя нет, но поведение тревожное.',
+  q:'Как правильно действовать?',
+  opts:[
+    {t:'Спокойно и ненасильственно подойти, уточнить самочувствие, мягко предложить помощь, сообщить администратору',c:true},
+    {t:'Немедленно вызвать полицию',c:false},
+    {t:'Громко попросить покинуть зал при всех',c:false},
+    {t:'Игнорировать — возможно, просто эксцентричный человек',c:false},
+  ],
+  e:'Поведение может быть связано с состоянием здоровья (эпилепсия, ментальные особенности) — агрессивная реакция опасна. Нельзя публично позорить. Правильно: тихо подойти, уточнить самочувствие, предложить помощь, сообщить администратору — тот оценит и при необходимости вызовет помощь.',
+  ref:'с. 474–475',
+  first:'«Добрый день! Вы в порядке? Могу ли я чем-то помочь?»',
+  steps:['Подойти спокойно и нетревожно','Уточнить самочувствие','Предложить помощь или воду','Сообщить администратору об ситуации','Не оставлять посетителя без наблюдения','При ухудшении — скорая'],
+  esc:'При явной угрозе безопасности другим — немедленно охрана.',
+  no:['Кричать при всех','Игнорировать тревожное поведение','Сразу вызывать полицию без оценки ситуации'],
+},
+{id:25,cat:'conflict',
+  sit:'В очереди в кассу мужчина пытается пройти без очереди, ссылаясь на то, что «уже был здесь час назад». Люди в очереди возмущаются.',
+  q:'Что вы скажете?',
+  opts:[
+    {t:'«Понимаю, что вы уже приходили. К сожалению, очередь одна для всех. Если был технический сбой — давайте разберёмся отдельно»',c:true},
+    {t:'Пропустить его — чтобы не создавать конфликт',c:false},
+    {t:'Потребовать встать в конец очереди и не подходить снова',c:false},
+    {t:'Сказать: «Не моя проблема — разбирайтесь сами»',c:false},
+  ],
+  e:'Пропустить без основания — очередь взбунтуется. Грубо отказать — конфликт с ним. Правильно: признать его ситуацию, объяснить правило, предложить разобраться в сторонке если была реальная проблема (сбой).',
+  ref:'с. 466–467',
+  first:'«Понимаю — вы уже тратили время. К сожалению, я не могу нарушать очередь для остальных. Если был сбой — подойдите ко мне отдельно, разберёмся»',
+  steps:['Признать его ситуацию','Объяснить правило очереди','Предложить разобраться в стороне если есть основание','Не допустить публичного конфликта с очередью'],
+  esc:'При агрессии — администратор.',
+  no:['Пропускать без оснований','Грубо отказывать','Оставлять ситуацию без ответа'],
+},
+// ── ПРЕТЕНЗИИ ──
+{id:26,cat:'complaint',
+  sit:'На выходе посетитель останавливает вас: «Я провёл здесь три часа, очередь была огромная, туалет грязный. Обязательно напишу отзыв».',
+  q:'Что вы ответите?',
+  opts:[
+    {t:'«Спасибо, что сказали лично — это важно. Расскажите подробнее, я хочу разобраться»',c:true},
+    {t:'«В выходные всегда много народу — это объективно сложно»',c:false},
+    {t:'«Оставьте отзыв на нашем сайте — мы обязательно ответим»',c:false},
+    {t:'«Понимаю. К сожалению, сегодня была нестандартная ситуация»',c:false},
+  ],
+  e:'Оправдания и переадресация на сайт — это отказ от разговора. Нужно: поблагодарить, выслушать, зафиксировать. Это превращает недовольного посетителя в источник обратной связи.',
+  ref:'с. 469–470',
+  first:'«Спасибо, что сказали лично — это действительно ценно для нас. Я внимательно вас слушаю»',
+  steps:['Выслушать полностью, не перебивая','Не спорить и не оправдываться','Поблагодарить за обратную связь','Если решаемо — предложить решение','Если нет — зафиксировать и дать контакт','Передать информацию о туалете дежурному'],
+  esc:'При требовании компенсации или встречи с руководством — администратор.',
+  no:['Оправдываться','Переадресовывать на сайт','Спорить о правоте посетителя'],
+},
+{id:27,cat:'complaint',
+  sit:'Посетитель достаёт телефон и показывает вам свой пост в соцсети: «Вот — уже опубликовал. 200 лайков. Что теперь скажете?»',
+  q:'Как реагировать?',
+  opts:[
+    {t:'Спокойно выслушать претензию по существу, предложить решение — пост не меняет суть разговора',c:true},
+    {t:'Расстроиться и срочно сказать всё что угодно, чтобы он удалил пост',c:false},
+    {t:'Ответить: «Это ваше право — мы ничего не можем сделать»',c:false},
+    {t:'Попросить подождать и позвонить в PR-отдел',c:false},
+  ],
+  e:'Пост не должен менять качество вашей реакции — ни в сторону паники, ни безразличия. Работайте с претензией по существу. Предложите решение. Если посетитель увидит реальную реакцию — есть шанс, что сам отметит это в посте.',
+  ref:'с. 471–472',
+  first:'«Вижу, что ситуация вас сильно расстроила. Пост — ваше право. Давайте сейчас поговорим о том, что произошло и что мы можем сделать»',
+  steps:['Не реагировать на пост эмоционально','Работать с претензией по существу','Предложить конкретное решение','Зафиксировать обращение','Сообщить администратору для мониторинга отзыва'],
+  esc:'Если претензия серьёзная — немедленно администратор.',
+  no:['Паниковать из-за поста','Говорить «ничего не можем сделать»','Просить удалить пост в обмен на что-то'],
+},
+{id:28,cat:'complaint',
+  sit:'Посетитель требует книгу жалоб и предложений. У вас её нет под рукой. Посетитель говорит, что это незаконно.',
+  q:'Как правильно поступить?',
+  opts:[
+    {t:'Извиниться, немедленно найти книгу или предоставить бланк для письменного обращения, пояснить официальный порядок',c:true},
+    {t:'Сказать, что книги жалоб давно нет — всё онлайн',c:false},
+    {t:'Попросить посетителя написать в соцсетях или на сайте',c:false},
+    {t:'Позвать охрану — посетитель ведёт себя агрессивно',c:false},
+  ],
+  e:'Книга жалоб — законное право посетителя. Если её нет под рукой — это надо исправить немедленно, не объяснять что «всё онлайн». Предоставьте бланк, помогите оформить, передайте администратору.',
+  ref:'с. 469–470',
+  first:'«Извините, сейчас найду. Вы имеете полное право оставить письменное обращение»',
+  steps:['Немедленно найти книгу жалоб или стандартный бланк','Предоставить удобное место для записи','Объяснить порядок рассмотрения обращения','Зафиксировать факт обращения','Передать администратору'],
+  esc:'Если книги нет в принципе — немедленно администратор.',
+  no:['Говорить «всё онлайн»','Отсылать в соцсети','Отказывать в письменном обращении'],
+},
+{id:29,cat:'complaint',
+  sit:'Сразу после экскурсии посетитель подходит к вам: «Экскурсовод был ужасен — всё по бумажке, скучно, без эмоций. Деньги на ветер».',
+  q:'Что вы ответите?',
+  opts:[
+    {t:'«Жаль, что экскурсия не оправдала ожиданий. Расскажите подробнее — это важная обратная связь для нас»',c:true},
+    {t:'«Это наш лучший экскурсовод — значит, вам просто не понравился стиль»',c:false},
+    {t:'«У всех разные предпочтения — не всем нравится одинаково»',c:false},
+    {t:'«Оставьте отзыв на сайте, там есть форма»',c:false},
+  ],
+  e:'Защищать экскурсовода и обесценивать опыт посетителя — путь к конфликту. Правильно: принять обратную связь с благодарностью, уточнить детали, зафиксировать — это реально улучшает качество. При обоснованной претензии возможна компенсация.',
+  ref:'с. 469–470',
+  first:'«Сожалею, что впечатление оказалось таким. Расскажите, что именно не понравилось — для нас это важно»',
+  steps:['Выслушать без защиты коллеги','Поблагодарить за обратную связь','Уточнить конкретные детали','Зафиксировать жалобу','Сообщить руководителю экскурсионной службы'],
+  esc:'При требовании возврата денег — администратор.',
+  no:['Защищать экскурсовода','Обесценивать опыт посетителя','Переадресовывать на сайт без разговора'],
+},
+// ── ФОРС-МАЖОР ──
+{id:30,cat:'emergency',
+  sit:'В зале плачет девочка лет 6, одна. Говорит: «Я потеряла маму». Родителей нигде не видно.',
+  q:'Что вы сделаете немедленно?',
+  opts:[
+    {t:'Остаюсь с ребёнком, успокаиваю, узнаю имя и имя мамы, сразу сообщаю охране и прошу объявить по связи',c:true},
+    {t:'Беру ребёнка за руку и иду искать маму по залам',c:false},
+    {t:'Прошу ребёнка подождать на месте и иду искать родителей',c:false},
+    {t:'Жду — наверняка мама сама вернётся через пару минут',c:false},
+  ],
+  e:'Нельзя оставлять ребёнка одного — ни на секунду. Нельзя уходить с ним на поиски. Правильно: остаться рядом, успокоить, немедленно — охрана и объявление. Если за 20–30 минут не нашлись — полиция.',
+  ref:'с. 478–479',
+  first:'[К ребёнку]: «Привет! Всё хорошо, я здесь работаю и помогу найти маму. Как тебя зовут?»',
+  steps:['Остаться с ребёнком, не отходить','Успокоить, узнать имя и имена родителей','Немедленно сообщить охране и администратору','Объявить по внутренней связи','Отвести на пост охраны или стойку информации','Зафиксировать время и описание ребёнка'],
+  esc:'Немедленно охрана. Через 20–30 мин без результата — полиция.',
+  no:['Оставлять ребёнка без присмотра','Уходить искать родителей самостоятельно','Пугать ребёнка'],
+},
+{id:31,cat:'emergency',
+  sit:'В зале мужчина внезапно схватился за грудь и осел на пол. Он в сознании, но бледный и говорит, что ему очень плохо.',
+  q:'Ваши первые действия?',
+  opts:[
+    {t:'Вызываю скорую (103), сообщаю администратору, прошу окружающих отойти и обеспечить воздух',c:true},
+    {t:'Помогаю сесть поудобнее, предлагаю воды и жду, пока станет лучше',c:false},
+    {t:'Ищу в зале врача или медработника',c:false},
+    {t:'Даю таблетку из аптечки — там всегда есть что нужное',c:false},
+  ],
+  e:'103 — первый звонок, без вариантов. Вода и лекарства без разрешения врача — нельзя. Поиск медика занимает время. Обеспечить воздух — важно. Оставаться рядом до скорой.',
+  ref:'с. 476–477',
+  first:'«Вы в безопасности, я рядом. Сейчас вызову помощь». [Окружающим]: «Пожалуйста, отойдите — дайте воздух»',
+  steps:['Убедиться, что в сознании и дышит','Немедленно вызвать 103 и сообщить администратору','Попросить окружающих отойти','Уложить в безопасную позицию','Не давать еду/воду/лекарства','Оставаться рядом до скорой, фиксировать время'],
+  esc:'Немедленно — 103 и администратор.',
+  no:['Оставлять без присмотра','Самостоятельно перемещать','Давать лекарства'],
+},
+{id:32,cat:'emergency',
+  sit:'Смотритель заметил, что посетитель что-то положил в карман у витрины с небольшими артефактами. Предмет на витрине, кажется, исчез.',
+  q:'Как вы поступите?',
+  opts:[
+    {t:'Незаметно вызову охрану и вежливо попрошу посетителя подождать — не обвиняя напрямую',c:true},
+    {t:'Громко скажу: «Вы взяли экспонат — немедленно верните!»',c:false},
+    {t:'Загорожу выход и скажу, что полиция уже едет',c:false},
+    {t:'Попрошу показать содержимое кармана прямо здесь',c:false},
+  ],
+  e:'Публичное обвинение до подтверждения — нарушение прав. Физически задерживать вправе только охрана. Требовать показать карманы — незаконно. Правильно: охрана, вежливая просьба подождать без угроз.',
+  ref:'с. 474–475',
+  first:'«Прошу прощения, мне нужно уточнить один момент. Не могли бы вы задержаться на несколько минут?»',
+  steps:['Немедленно вызвать охрану','Не обвинять напрямую','Вежливо попросить подождать','Зафиксировать время и описание','Сохранить место нетронутым','При подтверждении — составить акт, вызвать полицию (102)'],
+  esc:'Немедленно охрана. При подтверждении кражи — 102.',
+  no:['Физически задерживать','Публично обвинять','Требовать показать карманы'],
+},
+{id:33,cat:'emergency',
+  sit:'Сработала пожарная тревога. Посетители в панике, не знают куда идти. Часть продолжает смотреть экспозицию.',
+  q:'Что вы делаете?',
+  opts:[
+    {t:'Громко и чётко направляю посетителей к ближайшему выходу по плану эвакуации, сохраняю спокойный уверенный голос',c:true},
+    {t:'Жду — скорее всего ложная тревога, сами разберутся',c:false},
+    {t:'Иду проверить, реальный ли это пожар, и потом приму решение',c:false},
+    {t:'Кричу «Пожар! Все бегите!» — лишь бы быстрее',c:false},
+  ],
+  e:'При пожарной тревоге любое промедление опасно. Паника убивает — поэтому голос спокойный и чёткий: «Просьба пройти к выходу». Самостоятельно проверять — нельзя. «Все бегите!» создаёт давку. Действовать строго по плану эвакуации.',
+  ref:'с. 474–475',
+  first:'«Внимание! Просьба спокойно пройти к выходу — вот туда. Пожалуйста, не задерживайтесь»',
+  steps:['Немедленно начать эвакуацию по плану','Говорить чётко, спокойно, уверенно','Указывать конкретные выходы','Не допускать давки — управлять потоком','Сообщить администратору о зонах, где есть люди','Не возвращаться в здание без разрешения'],
+  esc:'Немедленно — действовать по плану эвакуации, сообщить администратору.',
+  no:['Ждать и проверять — это реальная тревога','Кричать «бегите»','Самостоятельно искать источник пожара'],
+},
+{id:34,cat:'emergency',
+  sit:'Посетитель подходит и говорит: «Я нашёл вот это на полу в зале» — и протягивает кошелёк с документами и деньгами.',
+  q:'Как правильно поступить?',
+  opts:[
+    {t:'Поблагодарить, составить акт приёма находки, отнести на пост охраны или в бюро находок, не вскрывать',c:true},
+    {t:'Попросить подождать — вдруг хозяин сам вернётся',c:false},
+    {t:'Оставить у себя на смене и объявить по громкой связи',c:false},
+    {t:'Посмотреть документы, чтобы найти хозяина самостоятельно',c:false},
+  ],
+  e:'Вскрывать чужой кошелёк — нельзя, даже из добрых побуждений. Самодеятельность с объявлениями вне протокола — тоже. Правильно: поблагодарить, составить акт приёма, передать на пост охраны, объявление по внутренней связи — по протоколу.',
+  ref:'с. 480–481',
+  first:'«Спасибо, что принесли! Сейчас оформим всё правильно — составим акт и передадим в бюро находок»',
+  steps:['Поблагодарить посетителя','Составить акт приёма (описание, место находки, время, имя нашедшего)','Передать на пост охраны или в бюро находок','Не вскрывать кошелёк','Сделать объявление по внутренней связи по протоколу'],
+  esc:'Администратор — для объявления по внутренней связи.',
+  no:['Вскрывать кошелёк','Оставлять у себя','Делать объявления самостоятельно без протокола'],
+},
+{id:35,cat:'emergency',
+  sit:'Посетитель поскользнулся на мокром полу (уборщик только что помыл, знака нет) и упал. Встать не может, жалуется на боль в ноге.',
+  q:'Что вы делаете немедленно?',
+  opts:[
+    {t:'Вызываю скорую, остаюсь рядом, не перемещаю посетителя, сообщаю администратору, фиксирую факт — место, время, условия',c:true},
+    {t:'Помогаю встать и дойти до скамейки',c:false},
+    {t:'Убираю мокрый пол и говорю, что «знак был»',c:false},
+    {t:'Прошу посетителя подождать — это не так серьёзно',c:false},
+  ],
+  e:'Перемещать пострадавшего до осмотра врача нельзя — можно усугубить травму. Убирать улики и отрицать отсутствие знака — это ухудшает правовое положение музея. Нужно: скорая, не трогать место, честная фиксация инцидента.',
+  ref:'с. 476–477',
+  first:'«Оставайтесь, пожалуйста, как есть — не пытайтесь вставать. Сейчас вызову помощь»',
+  steps:['Вызвать 103 и сообщить администратору','Не перемещать пострадавшего','Оставаться рядом, успокоить','Зафиксировать: место, время, условия (мокрый пол, отсутствие знака)','Обеспечить свидетелей ситуации при возможности','Оформить акт о несчастном случае'],
+  esc:'Немедленно 103 и администратор. Администратор связывается с юристом музея.',
+  no:['Перемещать пострадавшего','Убирать место до фиксации','Отрицать отсутствие знака'],
+},
+];
+
+// ═══════════════════════════════════
+// STATE + STORAGE
+// ═══════════════════════════════════
+let queue=[], qIdx=0, streakCount=0, wrongIds=new Set(), catRes={};
+const LS={
+  best:()=>JSON.parse(localStorage.getItem('msk_best')||'null'),
+  setBest:(v)=>localStorage.setItem('msk_best',JSON.stringify(v)),
+  wrong:()=>JSON.parse(localStorage.getItem('msk_wrong')||'[]'),
+  setWrong:(v)=>localStorage.setItem('msk_wrong',JSON.stringify(v)),
+};
+
+// ═══════════════════════════════════
+// INIT HOME
+// ═══════════════════════════════════
+function initHome(){
+  const best=LS.best();
+  const pill=document.getElementById('pillBest');
+  if(best!==null){pill.style.display='block';pill.textContent=`Лучший: ${best}/${Q.length}`;}
+  const wrong=LS.wrong();
+  const rc=document.getElementById('retryCard');
+  if(wrong.length>0){rc.style.display='flex';document.getElementById('retryLabel').textContent=`${wrong.length} ошибок из прошлой попытки`;}
+  // cat grid
+  const cats={};Q.forEach(q=>{cats[q.cat]=(cats[q.cat]||0)+1;});
+  document.getElementById('catGrid').innerHTML=Object.entries(cats).map(([k,n])=>
+    `<div class="cat-btn" onclick="startQuiz('${k}')">
+       <div class="cat-icon">${CATS[k].icon}</div>
+       <div class="cat-name">${CATS[k].name}</div>
+       <div class="cat-count">${n} вопросов</div>
+     </div>`).join('');
+}
+function showMenu(){document.getElementById('mainMenu').style.display='flex';document.getElementById('catPicker').style.display='none';}
+function showCats(){document.getElementById('mainMenu').style.display='none';document.getElementById('catPicker').style.display='block';}
+
+// ═══════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════
+function startQuiz(mode){
+  let src;
+  if(mode==='wrong'){
+    const ids=LS.wrong();
+    src=Q.filter(q=>ids.includes(q.id));
+    if(!src.length)src=[...Q];
+  } else if(mode==='all'){
+    src=[...Q];
+  } else {
+    src=Q.filter(q=>q.cat===mode);
+  }
+  queue=shuffle(src);
+  qIdx=0;streakCount=0;wrongIds=new Set();
+  catRes={};
+  Object.keys(CATS).forEach(k=>{catRes[k]={r:0,t:0};});
+  showScreen('quiz');
+  showQ();
+}
+
+function showQ(){
+  const s=queue[qIdx];
+  const tot=queue.length;
+  const pct=(qIdx/tot)*100;
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('qbarCount').textContent=`${qIdx+1}/${tot}`;
+  document.getElementById('qbarLabel').textContent=CATS[s.cat].name;
+  document.getElementById('streak').textContent=streakCount>=2?`🔥${streakCount}`:'';
+  document.getElementById('qCat').textContent=`${CATS[s.cat].icon} ${CATS[s.cat].name}`;
+  document.getElementById('qSit').textContent=s.sit;
+  document.getElementById('qQ').textContent=s.q;
+  const opts=shuffle(s.opts.map(o=>({...o})));
+  window._opts=opts;window._s=s;
+  const letters=['А','Б','В','Г'];
+  document.getElementById('opts').innerHTML=opts.map((o,i)=>
+    `<button class="opt" id="o${i}" onclick="pick(${i},${o.c})">
+       <div class="opt-l">${letters[i]}</div>
+       <div class="opt-t">${o.t}</div>
+     </button>`).join('');
+  document.getElementById('expl').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+}
+
+function pick(idx,correct){
+  document.querySelectorAll('.opt').forEach(el=>el.classList.add('disabled'));
+  const sel=document.getElementById('o'+idx);
+  const s=window._s;
+  const opts=window._opts;
+  catRes[s.cat]={r:(catRes[s.cat]?.r||0)+(correct?1:0),t:(catRes[s.cat]?.t||0)+1};
+  if(correct){
+    sel.classList.add('correct','pop');
+    streakCount++;
+    document.getElementById('streak').textContent=streakCount>=2?`🔥${streakCount}`:'';
+  } else {
+    sel.classList.add('wrong','shake');
+    streakCount=0;
+    wrongIds.add(s.id);
+    document.getElementById('streak').textContent='';
+    opts.forEach((o,i)=>{
+      if(o.c)document.getElementById('o'+i).classList.add('correct');
+      else if(i!==idx)document.getElementById('o'+i).classList.add('dimmed');
+    });
+  }
+  document.getElementById('explT').textContent=s.e;
+  document.getElementById('expl').classList.add('show');
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=qIdx+1<queue.length?'Следующий вопрос →':'Посмотреть результаты';
+  nb.classList.add('show');
+  setTimeout(()=>document.getElementById('expl').scrollIntoView({behavior:'smooth',block:'nearest'}),150);
+}
+
+function nextQ(){
+  qIdx++;
+  if(qIdx>=queue.length){showResults();}
+  else{showQ();document.getElementById('quiz').scrollTo({top:0});}
+}
+
+function exitQuiz(){if(confirm('Выйти из тренировки?'))goHome();}
+
+// ═══════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════
+function showResults(){
+  const tot=queue.length,wrong=wrongIds.size,right=tot-wrong;
+  LS.setWrong([...wrongIds]);
+  const best=LS.best();
+  if(best===null||right>best)LS.setBest(right);
+  showScreen('results');
+  // ring
+  const pct=right/tot;
+  const circ=2*Math.PI*46;
+  const arc=document.getElementById('scoreArc');
+  arc.style.stroke=pct>=.8?'#059669':pct>=.5?'#D97706':'#DC2626';
+  arc.style.strokeDasharray=circ;arc.style.strokeDashoffset=circ;
+  setTimeout(()=>{arc.style.strokeDashoffset=circ*(1-pct);},80);
+  document.getElementById('scoreN').textContent=right;
+  document.getElementById('scoreD').textContent=`из ${tot}`;
+  const msgs=[
+    {min:0,  msg:'Есть куда расти 💪',sub:'Изучите разбор ошибок и попробуйте снова'},
+    {min:.5, msg:'Хорошее начало! 👍',sub:'Повторите сложные ситуации'},
+    {min:.8, msg:'Отличный результат! 🎉',sub:'Вы хорошо знаете алгоритмы работы'},
+    {min:1,  msg:'Идеально! 🏆',sub:'Вы готовы к любой ситуации'},
+  ];
+  const m=msgs.filter(x=>x.min<=pct).pop();
+  document.getElementById('resMsg').textContent=m.msg;
+  document.getElementById('resSub').textContent=m.sub;
+  // cats
+  const catsUsed=[...new Set(queue.map(q=>q.cat))];
+  document.getElementById('tabCats').innerHTML=
+    `<div class="rcat-grid">${catsUsed.map(cat=>{
+      const r=catRes[cat]||{r:0,t:0};
+      const p=r.t?Math.round(r.r/r.t*100):0;
+      const col=p>=80?'#059669':p>=50?'#D97706':'#DC2626';
+      return `<div class="rcat">
+        <div class="rcat-icon">${CATS[cat].icon}</div>
+        <div class="rcat-name">${CATS[cat].name}</div>
+        <div class="rcat-bar"><div class="rcat-fill" style="width:${p}%;background:${col}"></div></div>
+        <div class="rcat-score" style="color:${col}">${r.r}/${r.t} правильно</div>
+      </div>`;
+    }).join('')}</div>`;
+  // mistakes
+  const mistakeQs=queue.filter(q=>wrongIds.has(q.id));
+  document.getElementById('tabMistakes').innerHTML=mistakeQs.length
+    ?`<div class="section-title">❌ Ошибки <span style="color:var(--muted);font-weight:500">(${mistakeQs.length})</span></div>`
+      +mistakeQs.map(q=>{
+        const wo=window._opts?q.opts.find(o=>!o.c):q.opts.find(o=>!o.c);
+        const ro=q.opts.find(o=>o.c);
+        return `<div class="rev-card">
+          <div class="rev-sit">${q.sit.slice(0,90)}…</div>
+          <div class="rev-q">${q.q}</div>
+          <div class="rev-row wrong"><span>✕</span><span>${wo?wo.t.slice(0,80)+'…':''}</span></div>
+          <div class="rev-row right"><span>✓</span><span>${ro.t.slice(0,80)}…</span></div>
+        </div>`;}).join('')
+    :'<div style="text-align:center;padding:32px 0;color:var(--muted)">🎉 Нет ошибок!</div>';
+  // all
+  document.getElementById('tabAll').innerHTML=
+    `<div class="section-title">Все ответы</div>`+
+    queue.map(q=>{
+      const ro=q.opts.find(o=>o.c);
+      const isWrong=wrongIds.has(q.id);
+      return `<div class="rev-card">
+        <div class="rev-sit" style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span>${q.sit.slice(0,70)}…</span>
+          <span style="margin-left:8px;flex-shrink:0">${isWrong?'❌':'✅'}</span>
+        </div>
+        <div class="rev-q">${q.q}</div>
+        <div class="rev-row right"><span>✓</span><span>${ro.t}</span></div>
+      </div>`;}).join('');
+  document.getElementById('retryMistBtn').style.display=mistakeQs.length?'block':'none';
+}
+
+function switchTab(name){
+  document.querySelectorAll('.rtab').forEach((b,i)=>{
+    const n=['cats','mistakes','all'][i];
+    b.classList.toggle('on',n===name);
+    document.getElementById('tab'+n.charAt(0).toUpperCase()+n.slice(1)).classList.toggle('on',n===name);
+  });
+}
+
+// ═══════════════════════════════════
+// REF SCREEN
+// ═══════════════════════════════════
+function showRef(){
+  showScreen('ref');
+  document.getElementById('refSearch').value='';
+  renderRef();
+}
+
+function renderRef(){
+  const q=document.getElementById('refSearch').value.toLowerCase();
+  const list=q?Q.filter(s=>s.sit.toLowerCase().includes(q)||s.q.toLowerCase().includes(q)):Q;
+  document.getElementById('refGrid').innerHTML=list.map(s=>{
+    const ro=s.opts.find(o=>o.c);
+    return `<div class="ref-card" onclick="openDetail(${s.id})">
+      <div class="ref-card-top">
+        <div class="ref-card-icon">${CATS[s.cat].icon}</div>
+        <div><div class="ref-cat">${CATS[s.cat].name}</div><div class="ref-title">${s.sit.slice(0,60)}…</div></div>
+      </div>
+      <div class="ref-ans"><span>✓</span><span>${ro.t.slice(0,90)}…</span></div>
+    </div>`;}).join('');
+}
+
+function openDetail(id){
+  const s=Q.find(x=>x.id===id);
+  document.getElementById('mCat').textContent=`${CATS[s.cat].icon} ${CATS[s.cat].name}`;
+  document.getElementById('mTitle').textContent=s.sit.slice(0,100);
+  document.getElementById('mBody').innerHTML=`
+    <div class="mb-section"><div class="mb-label">💬 Что сказать сначала</div><div class="mb-quote">${s.first.replace(/\n/g,'<br>')}</div></div>
+    <div class="div"></div>
+    <div class="mb-section"><div class="mb-label">📋 Алгоритм действий</div>
+      <ol class="mb-steps">${s.steps.map((t,i)=>`<li><div class="step-n">${i+1}</div><div class="step-t">${t}</div></li>`).join('')}</ol>
+    </div>
+    <div class="div"></div>
+    <div class="mb-section"><div class="mb-label">⚠️ Когда звать старшего</div><div class="mb-esc">${s.esc}</div></div>
+    <div class="div"></div>
+    <div class="mb-section"><div class="mb-label">🚫 Нельзя делать</div>
+      <ul class="mb-no">${s.no.map(n=>`<li>${n}</li>`).join('')}</ul>
+    </div>
+    <div class="div"></div>
+    <div class="mb-ref"><span>📖</span><span>Сервисное руководство, ${s.ref}</span></div>`;
+  document.getElementById('mOver').classList.add('on');
+  document.getElementById('modal').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('mOver').classList.remove('on');
+  document.getElementById('modal').classList.remove('on');
+  document.body.style.overflow='';
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ═══════════════════════════════════
+// UTILS
+// ═══════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop=0;
+}
+function goHome(){showMenu();initHome();showScreen('home');}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+initHome();
+</script>
+</body>
+</html>
